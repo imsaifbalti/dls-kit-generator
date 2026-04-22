@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DLS 26 Kit Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/6.0.0/fabric.min.js"></script>
+<style>
+body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f5f0ff; }
+header, footer { background:#5b3ebf; color:#fff; padding:15px; text-align:center; }
+header h1, footer p { margin:0; }
+.main-container { display:flex; flex-wrap:wrap; max-width:1100px; margin:auto; padding:20px; gap:20px; }
+.sidebar { flex:1 1 300px; background:#f0e8ff; border-radius:10px; padding:15px; display:flex; flex-direction:column; gap:15px; }
+.sidebar h3 { color:#5b3ebf; margin:0 0 10px 0; font-size:16px; }
+.sidebar label { font-size:14px; color:#3d2f78; margin-top:5px; }
+.sidebar input[type=text], .sidebar select, .sidebar input[type=color] { width:100%; padding:6px 8px; border-radius:6px; border:1px solid #ccc; margin-top:3px; }
+.sidebar button { background:#5b3ebf; color:#fff; border:none; border-radius:6px; padding:8px; cursor:pointer; margin-top:5px; }
+.sidebar button:hover { background:#41208f; }
+.canvas-container { flex:2 1 600px; display:flex; justify-content:center; align-items:center; }
+canvas { border-radius:12px; border:2px solid #5b3ebf; background:#fff; }
+.control-buttons { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+.control-buttons button { flex:1 1 120px; }
+</style>
+</head>
+<body>
+<header>
+<h1>Dream League Soccer 26 Kit Generator</h1>
+</header>
+<div class="main-container">
+<div class="sidebar">
+<h3>Kit Template</h3>
+<select id="kitSelect">
+<option value="home">Home Kit</option>
+<option value="away">Away Kit</option>
+<option value="third">Third Kit</option>
+</select>
+<label>Shirt Color</label>
+<input type="color" id="shirtColor" value="#5b3ebf">
+<label>Shorts Color</label>
+<input type="color" id="shortsColor" value="#ffffff">
+<label>Socks Color</label>
+<input type="color" id="socksColor" value="#5b3ebf">
+<h3>Player Details</h3>
+<input type="text" id="playerName" placeholder="Player Name">
+<input type="text" id="playerNumber" placeholder="Number">
+<label>Font Color</label>
+<input type="color" id="fontColor" value="#fff">
+<button onclick="addText()">Add Player Name/Number</button>
+<h3>Logo / Badge</h3>
+<input type="file" id="uploadLogo" accept="image/png">
+<button onclick="addLogo()">Add Logo</button>
+<div class="control-buttons">
+<button onclick="resetCanvas()">Reset</button>
+<button onclick="downloadKit('png')">Download PNG</button>
+<button onclick="downloadKit('jpg')">Download JPG</button>
+</div>
+</div>
+<div class="canvas-container">
+<canvas id="kitCanvas" width="512" height="512"></canvas>
+</div>
+</div>
+<footer>
+<p>&copy; 2026 DLS Kit Generator</p>
+</footer>
+<script>
+const canvas = new fabric.Canvas('kitCanvas', { preserveObjectStacking:true });
+canvas.setBackgroundColor('#fff', canvas.renderAll.bind(canvas));
+
+function drawKit(){
+ canvas.clear();
+ const shirtColor = document.getElementById('shirtColor').value;
+ const shortsColor = document.getElementById('shortsColor').value;
+ const socksColor = document.getElementById('socksColor').value;
+ // Shirt rectangle
+ const shirt = new fabric.Rect({ left:156, top:50, width:200, height:180, fill:shirtColor, originX:'left', originY:'top' });
+ const shorts = new fabric.Rect({ left:156, top:230, width:200, height:100, fill:shortsColor, originX:'left', originY:'top' });
+ const socks = new fabric.Rect({ left:156, top:330, width:200, height:60, fill:socksColor, originX:'left', originY:'top' });
+ canvas.add(shirt, shorts, socks);
+ canvas.sendToBack(shirt);
+ canvas.sendToBack(shorts);
+ canvas.sendToBack(socks);
+}
+
+drawKit();
+
+document.getElementById('shirtColor').addEventListener('change', drawKit);
+document.getElementById('shortsColor').addEventListener('change', drawKit);
+document.getElementById('socksColor').addEventListener('change', drawKit);
+
+function addText(){
+ const name = document.getElementById('playerName').value;
+ const number = document.getElementById('playerNumber').value;
+ const color = document.getElementById('fontColor').value;
+ if(name){
+   const text = new fabric.Text(name, { left:256, top:100, originX:'center', originY:'center', fontSize:24, fill: color, hasControls:true });
+   canvas.add(text); canvas.setActiveObject(text);
+ }
+ if(number){
+   const textNum = new fabric.Text(number, { left:256, top:150, originX:'center', originY:'center', fontSize:36, fill: color, hasControls:true });
+   canvas.add(textNum); canvas.setActiveObject(textNum);
+ }
+}
+
+function addLogo(){
+ const file = document.getElementById('uploadLogo').files[0];
+ if(file){
+   const reader = new FileReader();
+   reader.onload = function(f){
+     fabric.Image.fromURL(f.target.result,function(img){
+       img.set({ left:256, top:80, originX:'center', originY:'center', hasControls:true, scaleX:0.3, scaleY:0.3 });
+       canvas.add(img); canvas.setActiveObject(img);
+     });
+   };
+   reader.readAsDataURL(file);
+ }
+}
+
+function resetCanvas(){
+ canvas.clear();
+ drawKit();
+}
+
+function downloadKit(type){
+ const data = canvas.toDataURL({ format:type, multiplier:1 });
+ const link = document.createElement('a');
+ link.href = data;
+ link.download = 'dls_kit_512.' + type;
+ link.click();
+}
+</script>
+</html>
